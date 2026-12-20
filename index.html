@@ -23,9 +23,9 @@ footer{margin-top:30px;text-align:center;color:var(--muted);font-size:11px}.moda
   position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;
 }
 .snowflake{
-  position:absolute;top:-12px;color:#dff3ff;opacity:.7;
+  position:absolute;top:-12px;color:#63c5ff;opacity:.9;
   user-select:none;animation:snowFall linear infinite;
-  text-shadow:0 0 8px rgba(140,201,255,.8);
+  text-shadow:0 0 9px rgba(55,165,255,.95),0 0 16px rgba(55,165,255,.55);
 }
 @keyframes snowFall{
   0%{transform:translateY(-10px) translateX(0) rotate(0deg);opacity:.85}
@@ -235,6 +235,7 @@ function setStore(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function capitalizeSubject(s){return String(s??'').replace(/\S/,c=>c.toLocaleUpperCase('ru-RU'))}
 
 // ===== ЧАТЫ: вход по имени без регистрации (локальное хранение) =====
 let chatUser=getStore('collegeChatUser')||'',activeRoom='Общий';
@@ -284,7 +285,7 @@ function save(){setStore('collegeSchedule2026',JSON.stringify(data))}
 function renderGroups(){const sel=$('groupSelect'),old=sel.value;const list=[...new Set(data.map(x=>x.group))].sort((a,b)=>a.localeCompare(b,'ru'));sel.innerHTML=list.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');if(list.includes(old))sel.value=old;else if(list.includes('Ис 21'))sel.value='Ис 21';$('groupCount').textContent=list.length;$('groupLabel').textContent='Группа '+sel.value}
 function renderWeek(){$('week').innerHTML=days.map((d,i)=>`<button class="day ${d===activeDay?'active':''}" data-day="${d}"><b>${d}</b><span>${dates[d]}</span></button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{activeDay=b.dataset.day;render()})}
 function render(){renderGroups();renderWeek();$('dayTitle').textContent=activeDay+' · '+dates[activeDay]+' декабря';const group=$('groupSelect').value,q=$('search').value.toLowerCase().trim();const items=data.filter(x=>x.group===group&&x.day===activeDay&&[x.subject,x.room].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.slot-b.slot)||a.time.localeCompare(b.time));$('lessonCount').textContent=items.length;
-$('lessons').innerHTML=items.length?items.map(x=>`<article class="lesson"><div class="time">${esc(x.time)}<small>${x.slot} пара</small></div><div><h3>${esc(x.subject)}</h3><p>${x.room?'Аудитория '+esc(x.room):'Аудитория не указана'}</p><span class="tag">${esc(x.group)}</span></div>${isAdmin?`<div class="lesson-actions"><button class="iconbtn" title="Изменить" data-edit="${x.id}">✎</button><button class="iconbtn" title="Удалить" data-delete="${x.id}">×</button></div>`:''}</article>`).join(''):`<div class="empty"><div style="font-size:27px;margin-bottom:7px">📚</div><b>Занятий не найдено</b><div style="margin-top:5px">На этот день для выбранной группы нет занятий.</div></div>`;
+$('lessons').innerHTML=items.length?items.map(x=>`<article class="lesson"><div class="time">${esc(x.time)}<small>${x.slot} пара</small></div><div><h3>${esc(capitalizeSubject(x.subject))}</h3><p>${x.room?'Аудитория '+esc(x.room):'Аудитория не указана'}</p><span class="tag">${esc(x.group)}</span></div>${isAdmin?`<div class="lesson-actions"><button class="iconbtn" title="Изменить" data-edit="${x.id}">✎</button><button class="iconbtn" title="Удалить" data-delete="${x.id}">×</button></div>`:''}</article>`).join(''):`<div class="empty"><div style="font-size:27px;margin-bottom:7px">📚</div><b>Занятий не найдено</b><div style="margin-top:5px">На этот день для выбранной группы нет занятий.</div></div>`;
 document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(Number(b.dataset.edit)));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить занятие?')){data=data.filter(x=>String(x.id)!==b.dataset.delete);save();render()}})}
 function setAdmin(v){isAdmin=v;$('addBtn').style.display=v?'inline-block':'none';$('logoutBtn').style.display=v?'inline-block':'none';$('loginBtn').style.display=v?'none':'inline-block';$('adminState').textContent=v?'АДМИНИСТРАТОР':'';render()}
 $('loginBtn').onclick=()=>$('loginModal').classList.add('show');$('logoutBtn').onclick=()=>setAdmin(false);
